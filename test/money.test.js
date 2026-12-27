@@ -215,6 +215,27 @@ describe('Money', function () {
         expect(subject.multiply(1.2234, Math.floor).amount).to.equal(1223);
     });
 
+    it('rounds decimal multipliers at the half-cent boundary', function() {
+        var subject = Money.fromDecimal(2090.50, Money.USD);
+
+        expect(subject.multiply(Money.fromDecimal(8.61, Money.USD)).amount).to.equal(1799921);
+        expect(subject.multiply(8.61).amount).to.equal(1799921);
+        expect(subject.multiply(-8.61).amount).to.equal(-1799920);
+    });
+
+    it('passes exact whole cents to custom rounders', function() {
+        var dollar = new Money(100, Money.USD);
+
+        expect(dollar.multiply(1.15, Math.floor).amount).to.equal(115);
+        expect(dollar.multiply(1.10, Math.ceil).amount).to.equal(110);
+    });
+
+    it('avoids scaling the product beyond the safe integer range', function() {
+        var subject = new Money(1000000000007, Money.USD);
+
+        expect(subject.multiply(9.357).amount).to.equal(9357000000065);
+    });
+
     it('should divide correctly', function() {
         var subject = new Money(1000, Money.EUR);
 
